@@ -41,7 +41,7 @@ deps:
 	sudo apt install mkosi virtinst
 
 pylint:
-	mypy *.py
+	mypy *.py helpers/*.py
 	black --check *.py
 	flake8 *.py helpers/*.py
 
