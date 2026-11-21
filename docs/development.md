@@ -72,6 +72,33 @@ disabled automatically on a newer image. If you don't want that look for
 `_any` in the systemd-sysext manpage. If you don't want the extension to
 be persistent across reboots put it into `/run/extensions` instead.
 
+### Sysexts of Debian packages
+
+You can make a sysext out of a Debian package via
+
+```sh
+TMPDIR=$PWD helpers/build-deb-sysext.py --base-image=BengalOS_0.26.1112.1.usr.raw.xz --packages-dir packages/ --sysext-id=sysext-name --sysext-version=sysext-version
+```
+
+Use the versions of the BengalOS usr partition that matches the version you're currently running.
+
+The above builds a systext out of the packages in `packages/` installing missing dependencies that
+are not in the base image and puts it into `dest/`. You can use the generated sysext on the target
+device by copying the sysext onto the device and activating it:
+
+```sh
+scp dist/sysext-name_0.26.1112.1.raw <yourdevice>:
+ssh <yourdevice>
+run0 mkdir -p /run/extensions/
+run0 ln -s $PWD/sysext-name_0.26.1112.1.raw /run/extensions/
+run0 systemd-sysext refresh
+```
+
+Also linking to `/run/extensions` makes sure the sysext is disabled after reboot. If you
+want it to be persistent symlink to `/var/run/extensions/` instead.
+
+Note that the packages are merely unpacked, not installed so e.g. postinst scripts don't run.
+
 ## Debug symbols
 
 To debug e.g. a coredump with debug symbols install the dev sysext first
