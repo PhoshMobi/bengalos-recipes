@@ -35,7 +35,5 @@ The `root` account is locked. It should never be needed, if so it is considered 
 To install GUI applications the user can use flatpak. The flatpaks and runtimes go into the users
 home directory.
 
-To install command line applications one can use toolbox (but note [this issue][subuid]). This
-can also be used to build packages, sysexts, etc conveniently.
-
-[subuid]: https://salsa.debian.org/BengalOS-team/bengalos-recipes/-/work_items/16
+To install command line applications one can use toolbox. This can also be used to build packages,
+sysexts, etc conveniently.
