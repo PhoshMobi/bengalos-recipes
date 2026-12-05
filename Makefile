@@ -11,6 +11,9 @@ bengalos: build-${DEVICE}-${FLAVOR}/.done
 bengalos-amd64-immutable:
 	$(MAKE) DEVICE=amd64 FLAVOR=immutable bengalos
 
+bengalos-sc7280-immutable:
+	$(MAKE) DEVICE=sc7280 FLAVOR=immutable bengalos
+
 bengalos-sdm670-immutable:
 	$(MAKE) DEVICE=sdm670 FLAVOR=immutable bengalos
 
