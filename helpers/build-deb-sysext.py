@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -340,14 +341,15 @@ Verity=hash
     return image
 
 
-def image_version_from_filename(path: pathlib.Path) -> str:
-    match = re.fullmatch(r"BengalOS_(.+)\.usr\.raw\.xz", path.name)
+def image_version_from_filename(path: pathlib.Path) -> tuple[str, bool]:
+    match = re.fullmatch(r"BengalOS_(.+)\.usr\.raw(\.xz)?", path.name)
     if not match:
-        raise ValueError("Base image filename must have the form BengalOS_<version>.usr.raw.xz")
+        raise ValueError("Base image filename must have the form BengalOS_<version>.usr.raw[.xz]")
     version = match.group(1)
+    compressed = match.group(2)
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", version):
         raise ValueError(f"Unsupported BengalOS image version in filename: {version}")
-    return version
+    return (version, compressed is not None)
 
 
 def validate_sysext_id(value: str) -> str:
@@ -386,7 +388,7 @@ def main() -> int:
         sysext_version = safe_sysext_version(args.sysext_version)
         if not args.base_image.is_file():
             raise RuntimeError(f"Base image does not exist: {args.base_image}")
-        image_version = image_version_from_filename(args.base_image)
+        image_version, compressed = image_version_from_filename(args.base_image)
     except (OSError, ValueError, RuntimeError) as error:
         parser.error(str(error))
 
@@ -414,9 +416,12 @@ def main() -> int:
         base.mkdir(exist_ok=True)
         (base / "usr").mkdir(exist_ok=True)
         usr_raw = work / "BengalOS.usr.raw"
-        with usr_raw.open("wb") as output_file:
-            run(["xz", "--decompress", "--force", "--keep", "--stdout",
-                 str(args.base_image.resolve())], stdout=output_file)
+        if compressed:
+            with usr_raw.open("wb") as output_file:
+                run(["xz", "--decompress", "--force", "--keep", "--stdout",
+                     str(args.base_image.resolve())], stdout=output_file)
+        else:
+            os.symlink(args.base_image.resolve(), usr_raw)
         run(["fsck.erofs", f"--extract={base / 'usr'}", str(usr_raw)])
 
         os_release_path = base / "usr" / "lib" / "os-release"
