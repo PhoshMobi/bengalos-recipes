@@ -131,6 +131,7 @@ build:immutable:nightly:
   parallel:
     matrix:
       - DEVICE: amd64
+      - DEVICE: sc7280
       - DEVICE: sdm670
       - DEVICE: sdm845
 
