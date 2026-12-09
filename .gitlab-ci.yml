@@ -150,6 +150,8 @@ build:immutable:scratch:arm64:
   script:
     - git clone https://github.com/systemd/mkosi
     - git -C mkosi checkout v27.1
+    # Work around lack of dn5 in Debian forky atm
+    - rm mkosi/mkosi/resources/mkosi-tools/mkosi.profiles/package-manager/mkosi.conf.d/debian-kali-ubuntu/mkosi.conf.d/dnf5.conf
     - export PATH=$PWD/mkosi/bin:$PATH
     - XDG_CACHE_HOME=~/.cache make clean
     - XDG_CACHE_HOME=~/.cache make bengalos
