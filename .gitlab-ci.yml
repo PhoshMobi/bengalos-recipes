@@ -74,24 +74,6 @@ default:
       when: on_success
     - when: never
 
-build:dev:nightly:amd64:
-  stage: build
-  <<: *blessed_builder_only
-  variables:
-    DEVICE: amd64
-    FLAVOR: development
-  script:
-    - XDG_CACHE_HOME=~/.cache make clean bengalos
-    - |
-      if [ -n "${PHOSH_IMAGE_HOST}" ] && \
-         [ -n "${PHOSH_IMAGE_UPLOAD}" ] && \
-         [ "${CI_COMMIT_BRANCH}" = "${PHOSH_IMAGE_BRANCH}" ]; then
-        ls -lh build-${DEVICE}-${FLAVOR}/mkosi.output/BengalOS_*
-        time make IMAGE_HOST="${PHOSH_IMAGE_HOST}" upload
-      else
-        echo "Skipping upload on ${CI_COMMIT_BRANCH}."
-      fi
-
 .build:immutable:nightly:
   stage: build
   <<: *blessed_builder_only
